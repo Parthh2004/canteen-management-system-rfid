@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Canteen Management System</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+	<style>
+		:root {
+			--bg: #f8f2e8;
+			--bg-accent: #e6f3ee;
+			--card: #fffdf9;
+			--ink: #1f2a2c;
+			--ink-soft: #55626a;
+			--brand: #d97706;
+			--brand-deep: #9a3412;
+			--ok: #1f7a5a;
+			--danger: #b42318;
+			--line: #e6ddd0;
+			--shadow: 0 12px 30px rgba(31, 42, 44, 0.12);
+			--radius: 18px;
+		}
+
+		* {
+			box-sizing: border-box;
+			margin: 0;
+			padding: 0;
+		}
+
+		body {
+			font-family: "Space Grotesk", sans-serif;
+			color: var(--ink);
+			min-height: 100vh;
+			background:
+				radial-gradient(circle at 10% 15%, rgba(217, 119, 6, 0.18), transparent 40%),
+				radial-gradient(circle at 85% 25%, rgba(31, 122, 90, 0.2), transparent 35%),
+				linear-gradient(145deg, var(--bg), var(--bg-accent));
+			padding: 28px 18px 40px;
+		}
+
+		.app-shell {
+			max-width: 1080px;
+			margin: 0 auto;
+			animation: fade-in 500ms ease;
+		}
+
+		.hero {
+			margin-bottom: 18px;
+			padding: 20px;
+			border-radius: var(--radius);
+			border: 1px solid rgba(31, 42, 44, 0.1);
+			background: linear-gradient(120deg, #fff8f0, #eefaf4);
+			box-shadow: var(--shadow);
+		}
+
+		.hero h1 {
+			font-family: "Fraunces", serif;
+			font-size: clamp(1.6rem, 2.6vw, 2.4rem);
+			line-height: 1.15;
+			margin-bottom: 4px;
+		}
+
+		.hero p {
+			color: var(--ink-soft);
+		}
+
+		.card {
+			background: var(--card);
+			border: 1px solid var(--line);
+			border-radius: var(--radius);
+			box-shadow: var(--shadow);
+			padding: 20px;
+		}
+
+		.view {
+			display: none;
+			animation: rise 300ms ease;
+		}
+
+		.view.active {
+			display: block;
+		}
+
+		.grid {
+			display: grid;
+			gap: 16px;
+		}
+
+		.grid.two {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.grid.three {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		.stack {
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+		}
+
+		h2 {
+			font-family: "Fraunces", serif;
+			margin-bottom: 12px;
+			line-height: 1.2;
+		}
+
+		h3 {
+			margin-bottom: 8px;
+			font-size: 1rem;
+		}
+
+		label {
+			font-size: 0.9rem;
+			color: var(--ink-soft);
+			margin-bottom: 4px;
+			display: block;
+		}
+
+		input,
+		select,
+		button {
+			font: inherit;
+		}
+
+		input,
+		select {
+			width: 100%;
+			border: 1px solid #d5cbbc;
+			border-radius: 12px;
+			padding: 11px 12px;
+			background: #fff;
+		}
+
+		button {
+			border: none;
+			border-radius: 12px;
+			padding: 11px 14px;
+			cursor: pointer;
+			font-weight: 600;
+			transition: transform 160ms ease, opacity 160ms ease;
+		}
+
+		button:hover {
+			transform: translateY(-1px);
+		}
+
+		button:disabled {
+			opacity: 0.6;
+			cursor: not-allowed;
+			transform: none;
+		}
+
+		.btn-primary {
+			background: linear-gradient(120deg, var(--brand), var(--brand-deep));
+			color: #fff;
+		}
+
+		.btn-ghost {
+			background: #f4ede3;
+			color: var(--ink);
+		}
+
+		.btn-ok {
+			background: var(--ok);
+			color: #fff;
+		}
+
+		.btn-danger {
+			background: var(--danger);
+			color: #fff;
+		}
+
+		.toolbar {
+			display: flex;
+			gap: 10px;
+			flex-wrap: wrap;
+			margin-bottom: 14px;
+		}
+
+		.pill {
+			display: inline-block;
+			background: #f4ede3;
+			color: var(--ink-soft);
+			border-radius: 999px;
+			padding: 6px 12px;
+			font-size: 0.85rem;
+			margin-bottom: 10px;
+		}
+
+		.msg {
+			min-height: 1.3em;
+			font-size: 0.92rem;
+			margin-top: 4px;
+		}
+
+		.msg.error {
+			color: var(--danger);
+		}
+
+		.msg.success {
+			color: var(--ok);
+		}
+
+		.table-wrap {
+			overflow: auto;
+			border: 1px solid var(--line);
+			border-radius: 12px;
+		}
+
+		.table-wrap.scrollable {
+			max-height: 320px;
+		}
+
+		table {
+			border-collapse: collapse;
+			width: 100%;
+			min-width: 420px;
+			background: #fff;
+		}
+
+		th,
+		td {
+			padding: 10px;
+			border-bottom: 1px solid #eee5d8;
+			text-align: left;
+			font-size: 0.9rem;
+		}
+
+		th {
+			background: #fdf7ee;
+			color: #3f4b52;
+		}
+
+		.qty-field {
+			max-width: 90px;
+			padding: 8px 10px;
+		}
+
+		.pending-box {
+			border: 1px dashed #d9ccb8;
+			border-radius: 12px;
+			padding: 12px;
+			background: #fffaf1;
+		}
+
+		.qr-box {
+			border: 1px dashed #d8cab5;
+			border-radius: 14px;
+			padding: 14px;
+			text-align: center;
+			background: #fffaf2;
+		}
+
+		.qr-box img {
+			width: 180px;
+			height: 180px;
+			border-radius: 10px;
+			border: 1px solid #ecdcc7;
+			margin: 6px auto;
+			display: block;
+		}
+
+		.receipt {
+			border: 1px solid #d6eadf;
+			border-radius: 12px;
+			padding: 12px;
+			background: #f1fbf6;
+			font-size: 0.92rem;
+			line-height: 1.7;
+		}
+
+		.muted {
+			color: var(--ink-soft);
+			font-size: 0.9rem;
+		}
+
+		@media (max-width: 900px) {
+			.grid.two,
+			.grid.three {
+				grid-template-columns: 1fr;
+			}
+		}
+
+		@keyframes fade-in {
+			from {
+				opacity: 0;
+			}
+			to {
+				opacity: 1;
+			}
+		}
+
+		@keyframes rise {
+			from {
+				opacity: 0;
+				transform: translateY(8px);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+	</style>
+</head>
+<body>
+	<main class="app-shell">
+		<section class="hero">
+			<h1>Canteen Management System</h1>
+			
+		</section>
+
+		<section id="role-view" class="view active card">
+			<span class="pill">User Type</span>
+			<h2>Select Login Type</h2>
+			<div class="grid two" style="margin-top:12px;">
+				<article class="card" style="padding:14px; text-align:center;">
+					<h3>Admin</h3>
+					<p class="muted" style="margin:8px 0 12px;">Manage students, food, orders, and reports.</p>
+					<button id="choose-admin" class="btn-primary" type="button">Continue as Admin</button>
+				</article>
+				<article class="card" style="padding:14px; text-align:center;">
+					<h3>Student</h3>
+					<p class="muted" style="margin:8px 0 12px;">View profile, wallet balance, and recharge wallet.</p>
+					<button id="choose-student" class="btn-ok" type="button">Continue as Student</button>
+				</article>
+			</div>
+		</section>
+
+		<section id="login-view" class="view card">
+			<span class="pill">Login Page</span>
+			<h2 id="login-title">Authenticate</h2>
+			<p class="muted" id="selected-role-text" style="margin-bottom:12px;"></p>
+			<form id="login-form" class="grid two" autocomplete="off">
+				<div class="stack">
+					<label for="username">Username</label>
+					<input id="username" placeholder="Enter username" required />
+				</div>
+				<div class="stack">
+					<label for="password">Password</label>
+					<input id="password" type="password" placeholder="Enter password" required />
+				</div>
+				<div class="stack" style="justify-content:flex-end;">
+					<button class="btn-primary" type="submit">Login</button>
+				</div>
+			</form>
+			<div class="toolbar" style="margin-top:12px; margin-bottom:6px;">
+				<button id="toggle-forgot" class="btn-ghost" type="button">Forgot Password</button>
+				<button id="back-to-role" class="btn-ghost" type="button">Change User Type</button>
+			</div>
+			<div id="forgot-box" class="card" style="display:none; margin-top:8px; padding:14px;">
+				<h3>Reset Password</h3>
+				<div class="grid two" style="margin-top:8px;">
+					<div class="stack">
+						<label for="forgot-username">Username</label>
+						<input id="forgot-username" placeholder="Enter username" />
+						<button id="send-otp" class="btn-primary" type="button">Send OTP</button>
+					</div>
+					<div class="stack">
+						<label for="forgot-otp">OTP Code</label>
+						<input id="forgot-otp" placeholder="6-digit OTP" />
+						<label for="forgot-new-password">New Password</label>
+						<input id="forgot-new-password" type="password" placeholder="Enter new password" />
+						<button id="reset-password" class="btn-ok" type="button">Reset Password</button>
+					</div>
+				</div>
+				<p id="forgot-msg" class="msg"></p>
+			</div>
+			<p class="muted" style="margin-top:12px;">Demo credentials: admin/admin123 and student/student123</p>
+			<p id="login-msg" class="msg"></p>
+		</section>
+
+		<section id="admin-view" class="view card">
+			<span class="pill">Admin Dashboard</span>
+			<div class="toolbar">
+				<button class="btn-primary" id="admin-dashboard-btn" type="button">Dashboard</button>
+				<button class="btn-ghost" id="admin-menu-btn" type="button">Menu Setting</button>
+				<button class="btn-ghost" id="admin-orders-btn" type="button">Menu/payment</button>
+				<button class="btn-ghost" id="admin-register-btn" type="button">Register Student</button>
+				<button class="btn-ghost" id="admin-refresh" type="button">Refresh</button>
+				<button class="btn-danger" id="admin-logout" type="button">Logout</button>
+			</div>
+			<p id="admin-msg" class="msg"></p>
+
+			<div id="admin-main" style="display:block;">
+				<article class="card" style="padding:14px;">
+					<h3>Quick Stats</h3>
+					<p class="muted">Total Student Balance: <strong id="admin-total-balance">Rs 0</strong></p>
+					<p class="muted">Admin Wallet Balance: <strong id="admin-wallet-balance">Rs 0</strong></p>
+					<p class="muted">Total Received from RFID Payments: <strong id="admin-wallet-total-received">Rs 0</strong></p>
+					<p class="muted">Total Earning: <strong id="admin-total-earnings">Rs 0</strong></p>
+				</article>
+				<div class="grid two" style="margin-top:14px;">
+					<article class="card" style="padding:14px;">
+						<h3>Recent Transactions</h3>
+						<div class="table-wrap">
+							<table>
+								<thead>
+									<tr><th>Date</th><th>User</th><th>Amount</th></tr>
+								</thead>
+								<tbody id="admin-transactions" style="max-height:300px; overflow:auto;"></tbody>
+							</table>
+						</div>
+					</article>
+					<article class="card" style="padding:14px;">
+						<h3>System Status</h3>
+						<p><strong>Food Items:</strong> <span id="food-count">0</span></p>
+						<p><strong>Registered Students:</strong> <span id="student-count">0</span></p>
+						<p><strong>Total Transactions:</strong> <span id="tx-count">0</span></p>
+						<button id="admin-main-refresh" class="btn-primary" type="button" style="margin-top:10px;">Refresh Stats</button>
+					</article>
+				</div>
+				<article class="card" style="padding:14px; margin-top:14px;">
+					<h3>Recharge History</h3>
+					<div class="table-wrap">
+						<table>
+							<thead>
+								<tr><th>Date</th><th>Student</th><th>RFID UID</th><th>Txn ID</th><th>Status</th><th>Amount</th></tr>
+							</thead>
+							<tbody id="admin-recharges"></tbody>
+						</table>
+					</div>
+				</article>
+			</div>
+
+			<div id="admin-menu" style="display:none;">
+				<div class="grid three" style="margin-bottom:14px;">
+					<article class="card" style="padding:14px;">
+						<h3>Add Food Item</h3>
+						<div class="stack">
+							<label for="food-name">Food Name</label>
+							<input id="food-name" placeholder="e.g. Paneer Roll" />
+							<label for="food-price">Price (Rs)</label>
+							<input id="food-price" type="number" min="1" step="1" placeholder="e.g. 70" />
+							<button id="add-food" class="btn-primary" type="button">Add Item</button>
+						</div>
+					</article>
+
+					<article class="card" style="padding:14px;">
+						<h3>Update Food Price</h3>
+						<div class="stack">
+							<label for="update-food">Food Item</label>
+							<select id="update-food"></select>
+							<label for="new-price">New Price (Rs)</label>
+							<input id="new-price" type="number" min="1" step="1" placeholder="e.g. 80" />
+							<button id="update-price" class="btn-ok" type="button">Update Price</button>
+						</div>
+					</article>
+
+					<article class="card" style="padding:14px;">
+						<h3>Delete Food Item</h3>
+						<div class="stack">
+							<label for="delete-food">Food Item</label>
+							<select id="delete-food"></select>
+							<button id="delete-item" class="btn-danger" type="button">Delete Item</button>
+						</div>
+					</article>
+				</div>
+
+				<p id="admin-menu-msg" class="msg"></p>
+			</div>
+
+			<div id="admin-orders" style="display:none;">
+				<p id="admin-order-msg" class="msg"></p>
+				<div class="grid two" style="margin-bottom:14px;">
+					<article class="card" style="padding:14px;">
+						<h3>Food Catalog</h3>
+						<div class="table-wrap">
+							<table>
+								<thead>
+									<tr><th>Item</th><th>Price</th><th>Qty</th><th>Add</th></tr>
+								</thead>
+								<tbody id="food-table-orders"></tbody>
+							</table>
+						</div>
+					</article>
+
+					<article class="card" style="padding:14px;">
+						<h3>Transaction History</h3>
+						<div class="table-wrap scrollable">
+							<table>
+								<thead>
+									<tr><th>Date</th><th>User</th><th>Type</th><th>Amount</th></tr>
+								</thead>
+								<tbody id="admin-transactions-orders"></tbody>
+							</table>
+						</div>
+					</article>
+				</div>
+
+				<section class="card" style="padding:14px;">
+					<h3>Order Cart & RFID Payment</h3>
+					<div class="grid two" style="margin-top:10px;">
+						<article class="card" style="padding:14px;">
+							<h3>Selected Items</h3>
+							<div class="table-wrap">
+								<table>
+									<thead>
+										<tr><th>Item</th><th>Qty</th><th>Amount</th><th>Remove</th></tr>
+									</thead>
+									<tbody id="cart-table"></tbody>
+								</table>
+							</div>
+							<div class="toolbar" style="margin-top:10px; margin-bottom:0;">
+								<button id="clear-cart" class="btn-ghost" type="button">Clear Cart</button>
+								<button id="finalize-order" class="btn-primary" type="button">Finalize Order</button>
+							</div>
+							<p class="muted" style="margin-top:10px;">Total Amount: <strong id="order-total">Rs 0</strong></p>
+						</article>
+
+						<article class="card" style="padding:14px;">
+							<h3>Pending Order / RFID Scan</h3>
+							<div id="pending-box" class="pending-box" style="margin-bottom:10px;">
+								<p id="pending-meta" class="muted">No active pending order.</p>
+								<p id="pending-amount" class="muted"></p>
+							</div>
+							<div class="stack">
+								<p id="rfid-student-name" class="muted" style="font-weight:600; margin-bottom:8px;"></p>
+								<label for="rfid-uid">RFID UID (Auto-filled from scan)</label>
+								<input id="rfid-uid" placeholder="e.g. 04A1B2C3D4" readonly />
+								<div class="toolbar" style="margin-bottom:0;">
+									<button id="rfid-scan-btn" class="btn-ok" type="button" disabled>Submit RFID Scan</button>
+									<button id="cancel-order" class="btn-danger" type="button" disabled>Cancel Order</button>
+								</div>
+							</div>
+							<p id="order-status" class="msg"></p>
+							<p id="student-balance-display" class="muted"></p>
+							<div id="order-receipt-box" class="receipt" style="display:none; margin-top:12px;"></div>
+						</article>
+					</div>
+				</section>
+				</section>
+			</div>
+
+			<div id="admin-register" style="display:none;">
+			<section class="card" style="padding:14px; border-bottom: 2px solid #e0e0e0; margin-bottom: 14px;">
+				<h3>Remove Student</h3>
+				<p class="muted" style="margin-bottom:12px;">Remove an existing student from the system. Requires username and password verification.</p>
+				<div class="grid two" style="margin-top:10px;">
+					<div class="stack">
+						<label for="remove-student-name">Student Full Name</label>
+						<input id="remove-student-name" placeholder="Search by full name" />
+						<p id="remove-name-suggestions" class="muted" style="margin-top:6px; font-size:12px;"></p>
+					</div>
+					<div class="stack">
+						<label for="remove-student-username">Username (Verification)</label>
+						<input id="remove-student-username" placeholder="Enter username" />
+						<label for="remove-student-password">Password (Verification)</label>
+						<input id="remove-student-password" type="password" placeholder="Enter password to confirm" />
+					</div>
+				</div>
+				<div class="toolbar" style="margin-top:10px;">
+					<button id="remove-student-btn" class="btn-danger" type="button">Remove Student</button>
+				</div>
+				<p id="student-remove-msg" class="msg"></p>
+			</section>
+			<section class="card" style="padding:14px;">
+				<h3>Register New Student</h3>
+				<p class="muted" style="margin-bottom:12px;">Fill in the form below to register a new student to the canteen system. Each student gets a unique RFID card.</p>
+				<div class="grid two" style="margin-top:10px;">
+					<div class="stack">
+						<label for="student-name-input">Full Name</label>
+						<input id="student-name-input" placeholder="e.g. Aarav Kulkarni" />
+						<label for="student-username-input">Username (Unique)</label>
+						<input id="student-username-input" placeholder="e.g. aarav" />
+						<label for="student-password-input">Password</label>
+						<input id="student-password-input" type="password" placeholder="Set initial password" />
+						<label for="student-phone-input">Phone Number (Unique)</label>
+						<input id="student-phone-input" placeholder="10-digit mobile number" />
+					</div>
+					<div class="stack">
+						<label for="student-dob-input">Date of Birth</label>
+						<input id="student-dob-input" type="date" />
+						<label for="student-rfid-input">RFID UID (Unique)</label>
+						<input id="student-rfid-input" placeholder="Auto-filled from scan or enter manually" />
+						<label for="student-balance-input">Opening Balance (Rs)</label>
+						<input id="student-balance-input" type="number" min="0" step="1" value="0" />
+						<div class="toolbar" style="margin-bottom:0;">
+							<button id="fetch-latest-rfid" class="btn-ghost" type="button">Use Latest RFID Scan</button>
+							<button id="capture-rfid-manual" class="btn-ghost" type="button">Capture Manual Entry</button>
+						</div>
+					</div>
+				</div>
+				<button id="register-student" class="btn-primary" type="button" style="margin-top:10px; width:100%;">Register Student</button>
+				<p id="latest-rfid-meta" class="muted" style="margin-top:10px;">Latest scanned RFID: not detected yet.</p>
+				<p id="student-register-msg" class="msg"></p>
+			</section>
+			</div>
+		</section>
+
+		<section id="student-view" class="view card">
+			<span class="pill">Student Dashboard</span>
+			<div class="toolbar">
+				<button class="btn-primary" id="open-recharge" type="button">Refresh Wallet Data</button>
+				<button class="btn-danger" id="student-logout" type="button">Logout</button>
+			</div>
+
+			<div class="grid two">
+				<article class="card" style="padding:14px;">
+					<h3>Profile</h3>
+					<p><strong>Name:</strong> <span id="student-name">-</span></p>
+					<p><strong>Username:</strong> <span id="student-username">-</span></p>
+					<p><strong>DOB:</strong> <span id="student-dob">-</span></p>
+					<p><strong>RFID UID:</strong> <span id="student-id">-</span></p>
+					<p><strong>Total Balance:</strong> <span id="student-balance">Rs 0</span></p>
+				</article>
+
+				<article class="card" style="padding:14px;">
+					<h3>Your Transactions</h3>
+					<div class="table-wrap">
+						<table>
+							<thead>
+								<tr><th>Date</th><th>Type</th><th>Amount</th></tr>
+							</thead>
+							<tbody id="student-transactions"></tbody>
+						</table>
+					</div>
+				</article>
+			</div>
+
+			<section id="recharge-view" style="display:none; margin-top:14px;" class="card">
+				<span class="pill">Recharge Methodology</span>
+				<p class="muted" style="margin-bottom:12px;">Recharge your wallet using Razorpay. Balance updates immediately after payment verification.</p>
+				<div class="grid two">
+					<article class="card" style="padding:14px;">
+						<h3>Step 1: Enter Recharge Amount</h3>
+						<div class="stack">
+							<label for="recharge-amount">Amount (Rs)</label>
+							<input id="recharge-amount" type="number" min="1" step="1" placeholder="e.g. 500" />
+							<button id="generate-qr" class="btn-primary" type="button">Pay with Razorpay</button>
+							<p id="recharge-msg" class="msg"></p>
+						</div>
+					</article>
+
+					<article class="card" style="padding:14px;">
+						<h3>Step 2: Payment Status</h3>
+						<div class="qr-box">
+							<p class="muted">Scan this QR with any UPI app.</p>
+							<img id="qr-image" alt="Razorpay QR" src="" style="display:none;" />
+							<p id="qr-link" class="muted" style="word-break:break-all;"></p>
+							<p id="timer-text" class="muted">No payment started yet.</p>
+						</div>
+						<div class="toolbar" style="margin-top:10px;">
+							<button id="verify-payment" class="btn-ok" type="button" disabled>Check Payment Status</button>
+						</div>
+					</article>
+				</div>
+
+				<div id="receipt-box" class="receipt" style="display:none; margin-top:12px;"></div>
+			</section>
+		</section>
+	</main>
+
+	<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+	<script>
+		const state = {
+			foodItems: [],
+			students: [],
+			transactions: [],
+			recharges: [],
+			adminAccount: null,
+			cart: [],
+			selectedRole: null,
+			currentRole: null,
+			currentStudent: null,
+			pendingOrder: null,
+			pendingPoller: null,
+			rfidLatestPoller: null,
+			lastSeenRfidUid: "",
+			lastAutoFilledRfidUid: "",
+			rechargePaymentRecordId: null,
+			rechargeVerifyPoller: null,
+			allowRfidAutoFill: true
+		};
+
+		const apiBaseUrl = (() => {
+			if (window.location.protocol === "file:") {
+				return "http://localhost:4000";
+			}
+			return window.location.origin;
+		})();
+
+		async function apiRequest(url, options = {}) {
+			const requestOptions = { ...options };
+			requestOptions.headers = { ...(options.headers || {}) };
+			if (!(requestOptions.body instanceof FormData) && !requestOptions.headers["Content-Type"]) {
+				requestOptions.headers["Content-Type"] = "application/json";
+			}
+
+			const response = await fetch(apiBaseUrl + url, requestOptions);
+			const payload = await response.json().catch(() => ({}));
+			if (!response.ok) {
+				const error = new Error(payload.message || `Request failed (${response.status})`);
+				error.payload = payload;
+				throw error;
+			}
+			return payload;
+		}
+
+		function showView(id) {
+			document.querySelectorAll(".view").forEach((view) => view.classList.remove("active"));
+			document.getElementById(id).classList.add("active");
+		}
+
+		function setMessage(id, text, type = "") {
+			const node = document.getElementById(id);
+			node.textContent = text;
+			node.className = "msg" + (type ? " " + type : "");
+		}
+
+		function formatRs(value) {
+			return "Rs " + Number(value || 0).toLocaleString("en-IN");
+		}
+
+		function formatDate(value) {
+			return value ? new Date(value).toLocaleString() : "-";
+		}
+
+		function formatDob(value) {
+			if (!value) return "-";
+			const dob = new Date(value);
+			if (Number.isNaN(dob.getTime())) return "-";
+			return dob.toLocaleDateString();
+		}
+
+		function clearPendingPolling() {
+			if (state.pendingPoller) {
+				clearInterval(state.pendingPoller);
+				state.pendingPoller = null;
+			}
+		}
+
+		function clearRfidLatestPolling() {
+			if (state.rfidLatestPoller) {
+				clearInterval(state.rfidLatestPoller);
+				state.rfidLatestPoller = null;
+			}
+		}
+
+		function clearRechargePolling() {
+			if (state.rechargeVerifyPoller) {
+				clearInterval(state.rechargeVerifyPoller);
+				state.rechargeVerifyPoller = null;
+			}
+		}
+
+		function showRoleChooser() {
+			state.selectedRole = null;
+			showView("role-view");
+			document.getElementById("login-form").reset();
+			document.getElementById("forgot-box").style.display = "none";
+			setMessage("login-msg", "", "");
+			setMessage("forgot-msg", "", "");
+		}
+
+		function setLoginRole(role) {
+			state.selectedRole = role;
+			document.getElementById("login-title").textContent =
+				role === "admin" ? "Admin Login" : "Student Login";
+			document.getElementById("selected-role-text").textContent =
+				role === "admin" ? "Selected role: Admin" : "Selected role: Student";
+			document.getElementById("forgot-box").style.display = "none";
+			setMessage("login-msg", "", "");
+			setMessage("forgot-msg", "", "");
+			document.getElementById("login-form").reset();
+			showView("login-view");
+		}
+
+		async function loadLatestRfid(forceFill = false) {
+			const response = await apiRequest("/rfid/latest");
+			const latest = response.latestRfidScan || {};
+			const uid = String(latest.uid || "").trim();
+			const meta = document.getElementById("latest-rfid-meta");
+			const input = document.getElementById("student-rfid-input");
+
+			if (!uid) {
+				meta.textContent = "Latest scanned RFID: not detected yet.";
+				return;
+			}
+
+			const scannedAt = latest.scannedAt ? new Date(latest.scannedAt).toLocaleString() : "-";
+			meta.textContent = `Latest scanned RFID: ${uid} (${latest.source || "unknown"}) at ${scannedAt}`;
+
+			if (forceFill || !input.value.trim()) {
+				input.value = uid;
+			}
+		}
+
+		function startRfidLatestPolling() {
+			clearRfidLatestPolling();
+			state.rfidLatestPoller = setInterval(async () => {
+				if (state.currentRole !== "admin") {
+					clearRfidLatestPolling();
+					return;
+				}
+
+				try {
+					await loadLatestRfid(false);
+					
+					// Auto-fill RFID scan field if pending order exists and auto-fill is allowed.
+					if (state.allowRfidAutoFill && state.pendingOrder) {
+						const response = await apiRequest("/rfid/latest");
+						const latest = response.latestRfidScan || {};
+						const uid = String(latest.uid || "").trim();
+						const studentName = String(latest.studentName || "").trim();
+						const scanField = document.getElementById("rfid-uid");
+						const nameDisplay = document.getElementById("rfid-student-name");
+						
+						if (uid && uid !== state.lastAutoFilledRfidUid && scanField) {
+							scanField.value = uid;
+							state.lastAutoFilledRfidUid = uid;
+							state.lastSeenRfidUid = uid;
+							
+							if (nameDisplay) {
+								if (studentName) {
+									nameDisplay.textContent = `Student: ${studentName}`;
+								} else {
+									const student = state.students.find((s) => s.rfid_uid === uid);
+									nameDisplay.textContent = student
+										? `Student: ${student.name}`
+										: "Student: (card not registered)";
+								}
+							}
+						}
+					}
+				} catch (_ignore) {
+					// Ignore transient polling failures.
+				}
+			}, 3000);
+		}
+
+		function renderCart() {
+			const cartBody = document.getElementById("cart-table");
+			cartBody.innerHTML = "";
+
+			if (state.cart.length === 0) {
+				cartBody.innerHTML = `<tr><td colspan="4" class="muted">No items in cart.</td></tr>`;
+			}
+
+			let total = 0;
+			state.cart.forEach((item) => {
+				total += item.price * item.qty;
+				const row = document.createElement("tr");
+				row.innerHTML = `
+					<td>${item.name}</td>
+					<td>${item.qty}</td>
+					<td>${formatRs(item.price * item.qty)}</td>
+					<td><button class="btn-danger remove-cart-btn" data-id="${item.foodId}" type="button">Remove</button></td>
+				`;
+				cartBody.appendChild(row);
+			});
+
+			document.getElementById("order-total").textContent = formatRs(total);
+			document.getElementById("finalize-order").disabled = state.cart.length === 0 || !!state.pendingOrder;
+		}
+
+		function renderPendingOrder() {
+			const pendingMeta = document.getElementById("pending-meta");
+			const pendingAmount = document.getElementById("pending-amount");
+			const scanBtn = document.getElementById("rfid-scan-btn");
+			const cancelBtn = document.getElementById("cancel-order");
+			const studentNameNode = document.getElementById("rfid-student-name");
+
+			if (!state.pendingOrder) {
+				pendingMeta.textContent = "No active pending order.";
+				pendingAmount.textContent = "";
+				if (studentNameNode) studentNameNode.textContent = "";
+				scanBtn.disabled = true;
+				cancelBtn.disabled = true;
+				renderCart();
+				return;
+			}
+
+			const remaining = Math.max(
+				0,
+				Math.floor((new Date(state.pendingOrder.expiresAt).getTime() - Date.now()) / 1000)
+			);
+			pendingMeta.textContent = `Pending order active. Waiting for RFID scan. Timeout in ${remaining}s.`;
+			pendingAmount.textContent = `Total to deduct: ${formatRs(state.pendingOrder.totalAmount)} | Order ID: ${state.pendingOrder._id}`;
+			scanBtn.disabled = false;
+			cancelBtn.disabled = false;
+			renderCart();
+		}
+
+		function startPendingPolling() {
+			clearPendingPolling();
+			state.pendingPoller = setInterval(async () => {
+				try {
+					const response = await apiRequest("/order/pending");
+					state.pendingOrder = response.order;
+					renderPendingOrder();
+				} catch (error) {
+					if (error.payload && error.payload.message === "No active pending order.") {
+						if (state.pendingOrder) {
+							setMessage("order-status", "Pending order closed (paid, timed out, or cancelled).", "success");
+						}
+						state.pendingOrder = null;
+						renderPendingOrder();
+						clearPendingPolling();
+						await loadAdminData();
+					}
+				}
+			}, 2000);
+		}
+
+		async function loadPendingOrder() {
+			try {
+				const response = await apiRequest("/order/pending");
+				state.pendingOrder = response.order;
+				startPendingPolling();
+			} catch (error) {
+				state.pendingOrder = null;
+				clearPendingPolling();
+				if (!error.payload || error.payload.message !== "No active pending order.") {
+					throw error;
+				}
+			}
+			renderPendingOrder();
+		}
+
+		function renderAdminFood() {
+			const activeOptions = state.foodItems
+				.filter(item => item.isActive !== false)
+				.map((item) => `<option value="${item._id}">${item.name} (${formatRs(item.price)})</option>`)
+				.join("");
+			document.getElementById("update-food").innerHTML = activeOptions;
+			document.getElementById("delete-food").innerHTML = activeOptions;
+
+			// Also render for orders page
+			renderOrdersFood();
+		}
+
+		function renderAdminRechargeHistory() {
+			const tbody = document.getElementById("admin-recharges");
+			if (!tbody) return;
+
+			tbody.innerHTML = "";
+			if (state.recharges.length === 0) {
+				tbody.innerHTML = `<tr><td colspan="6" class="muted">No recharge records yet.</td></tr>`;
+				return;
+			}
+
+			state.recharges.forEach((entry) => {
+				const tr = document.createElement("tr");
+				tr.innerHTML = `
+					<td>${formatDate(entry.creditedAt || entry.createdAt)}</td>
+					<td>${entry.studentName || entry.username || "-"}</td>
+					<td>${entry.rfid_uid || "-"}</td>
+					<td>${entry.transactionId || entry.razorpayPaymentId || entry.paymentLinkId || "-"}</td>
+					<td>${entry.status || "-"}</td>
+					<td>${formatRs(entry.amount)}</td>
+				`;
+				tbody.appendChild(tr);
+			});
+		}
+
+		function renderOrdersFood() {
+			const foodBody = document.getElementById("food-table-orders");
+			if (!foodBody) return; // Table may not be in DOM if not on orders page
+			
+			foodBody.innerHTML = "";
+
+			if (state.foodItems.length === 0) {
+				foodBody.innerHTML = `<tr><td colspan="4" class="muted">No food items found.</td></tr>`;
+				return;
+			}
+
+			state.foodItems.forEach((item) => {
+				// Skip inactive items
+				if (item.isActive === false) return;
+				
+				const row = document.createElement("tr");
+				row.innerHTML = `
+					<td>${item.name}</td>
+					<td>${formatRs(item.price)}</td>
+					<td><input class="qty-field-orders" id="qty-orders-${item._id}" type="number" min="1" step="1" value="1" /></td>
+					<td><button class="btn-primary add-cart-btn-orders" data-id="${item._id}" type="button">Add</button></td>
+				`;
+				foodBody.appendChild(row);
+			});
+		}
+
+		function renderAdminTransactions() {
+			const adminTxBody = document.getElementById("admin-transactions");
+			adminTxBody.innerHTML = "";
+
+			if (state.transactions.length === 0) {
+				adminTxBody.innerHTML = `<tr><td colspan="4" class="muted">No transactions yet.</td></tr>`;
+				return;
+			}
+
+			state.transactions.forEach((entry) => {
+				const amount = Number(entry.totalAmount || 0);
+				const row = document.createElement("tr");
+				row.innerHTML = `<td>${formatDate(entry.createdAt)}</td><td>${entry.username}</td><td>${entry.status}</td><td>${formatRs(amount)}</td>`;
+				adminTxBody.appendChild(row);
+			});
+
+			// Also render for orders page
+			renderOrdersTransactions();
+		}
+
+		function renderOrdersTransactions() {
+			const adminTxBody = document.getElementById("admin-transactions-orders");
+			if (!adminTxBody) return; // Table may not be in DOM if not on orders page
+
+			adminTxBody.innerHTML = "";
+
+			if (state.transactions.length === 0) {
+				adminTxBody.innerHTML = `<tr><td colspan="4" class="muted">No transactions yet.</td></tr>`;
+				return;
+			}
+
+			state.transactions.forEach((entry) => {
+				const amount = Number(entry.totalAmount || 0);
+				const row = document.createElement("tr");
+				row.innerHTML = `<td>${formatDate(entry.createdAt)}</td><td>${entry.username}</td><td>${entry.status}</td><td>${formatRs(amount)}</td>`;
+				adminTxBody.appendChild(row);
+			});
+		}
+
+		function renderAdminSummary() {
+			const totalBalance = state.students.reduce(
+				(sum, student) => sum + Number(student.balance || 0),
+				0
+			);
+			document.getElementById("admin-total-balance").textContent = formatRs(totalBalance);
+
+			const walletBalance =
+				state.adminAccount && Number.isFinite(Number(state.adminAccount.balance))
+					? Number(state.adminAccount.balance)
+					: 0;
+			const totalReceived =
+				state.adminAccount && Number.isFinite(Number(state.adminAccount.totalReceived))
+					? Number(state.adminAccount.totalReceived)
+					: 0;
+
+			document.getElementById("admin-wallet-balance").textContent = formatRs(walletBalance);
+			document.getElementById("admin-wallet-total-received").textContent = formatRs(totalReceived);
+
+			const totalEarnings = state.transactions.reduce((sum, tx) => {
+				if (tx.status === "success" || tx.status === "recharge_success") {
+					return sum + Number(tx.totalAmount || 0);
+				}
+				return sum;
+			}, 0);
+			document.getElementById("admin-total-earnings").textContent = formatRs(totalEarnings);
+		}
+
+		function renderStudent() {
+			if (!state.currentStudent) {
+				document.getElementById("student-name").textContent = "-";
+				document.getElementById("student-username").textContent = "-";
+				document.getElementById("student-dob").textContent = "-";
+				document.getElementById("student-id").textContent = "-";
+				document.getElementById("student-balance").textContent = formatRs(0);
+				document.getElementById("student-transactions").innerHTML = "";
+				return;
+			}
+
+			document.getElementById("student-name").textContent = state.currentStudent.name || "-";
+			document.getElementById("student-username").textContent = state.currentStudent.username || "-";
+			document.getElementById("student-dob").textContent = formatDob(state.currentStudent.dob);
+			document.getElementById("student-id").textContent = state.currentStudent.rfid_uid || "-";
+			document.getElementById("student-balance").textContent = formatRs(state.currentStudent.balance);
+
+			const tbody = document.getElementById("student-transactions");
+			tbody.innerHTML = "";
+			const rows = state.transactions.filter((tx) => tx.rfid_uid === state.currentStudent.rfid_uid);
+
+			if (rows.length === 0) {
+				tbody.innerHTML = `<tr><td colspan="3" class="muted">No transactions yet.</td></tr>`;
+				return;
+			}
+
+			rows.forEach((entry) => {
+				const tr = document.createElement("tr");
+				tr.innerHTML = `<td>${formatDate(entry.createdAt)}</td><td>${entry.status}</td><td>${formatRs(entry.totalAmount)}</td>`;
+				tbody.appendChild(tr);
+			});
+		}
+
+		async function loadAdminData() {
+			const [foodResult, studentsResult, txResult, accountResult, rechargeResult] = await Promise.all([
+				apiRequest("/food"),
+				apiRequest("/students"),
+				apiRequest("/transactions"),
+				apiRequest("/admin/account"),
+				apiRequest("/recharges/history")
+			]);
+
+			state.foodItems = foodResult.food || [];
+			state.students = studentsResult.students || [];
+			state.transactions = txResult.transactions || [];
+			state.adminAccount = accountResult.account || null;
+			state.recharges = rechargeResult.recharges || [];
+
+			renderAdminFood();
+			renderAdminTransactions();
+			renderAdminRechargeHistory();
+			renderAdminSummary();
+			renderCart();
+			await loadLatestRfid(false);
+			await loadPendingOrder();
+		}
+
+		async function loadStudentData() {
+			const [studentsResult, txResult] = await Promise.all([
+				apiRequest("/students"),
+				apiRequest("/transactions")
+			]);
+
+			state.students = studentsResult.students || [];
+			state.transactions = txResult.transactions || [];
+
+			if (state.currentStudent) {
+				const fresh = state.students.find((student) => student.rfid_uid === state.currentStudent.rfid_uid);
+				if (fresh) {
+					state.currentStudent = {
+						...fresh,
+						id: fresh.id || fresh._id
+					};
+				}
+			}
+
+			renderStudent();
+		}
+
+		function resetRechargeUI() {
+			document.getElementById("recharge-amount").value = "";
+			document.getElementById("timer-text").textContent = "No payment started yet.";
+			document.getElementById("qr-image").style.display = "none";
+			document.getElementById("qr-image").src = "";
+			document.getElementById("qr-link").textContent = "";
+			document.getElementById("verify-payment").disabled = true;
+			document.getElementById("receipt-box").style.display = "none";
+			document.getElementById("receipt-box").textContent = "";
+			setMessage("recharge-msg", "", "");
+			state.rechargePaymentRecordId = null;
+			clearRechargePolling();
+		}
+
+		function renderDigitalReceipt(containerId, receipt) {
+			const box = document.getElementById(containerId);
+			if (!box || !receipt) return;
+
+			const dt = receipt.dateTime ? new Date(receipt.dateTime) : new Date();
+			const date = dt.toLocaleDateString();
+			const time = dt.toLocaleTimeString();
+			const items = Array.isArray(receipt.items) ? receipt.items : [];
+
+			box.style.display = "block";
+			box.innerHTML = `
+				<strong>FOODIES CAFE</strong><br/>
+				Receipt No: ${receipt.receiptNo || "-"}<br/>
+				Order ID: ${receipt.orderId || "-"}<br/>
+				Date: ${date} | Time: ${time}<br/>
+				Customer: ${receipt.customer || receipt.studentName || "-"}<br/>
+				<hr style="margin:8px 0;"/>
+				${items.map((i) => `${i.name} x${i.qty} = ${formatRs(i.lineTotal || 0)}`).join("<br/>") || "No line items"}
+				<hr style="margin:8px 0;"/>
+				Subtotal: ${formatRs(receipt.subtotal || receipt.amount || 0)}<br/>
+				GST: ${formatRs(receipt.gst || 0)}<br/>
+				Discount: -${formatRs(receipt.discount || 0)}<br/>
+				Grand Total: <strong>${formatRs(receipt.grandTotal || receipt.amount || 0)}</strong><br/>
+				Status: ${receipt.status || "PAID"}<br/>
+				Txn ID: ${receipt.transactionId || "-"}
+			`;
+		}
+
+		async function verifyRechargeQrPayment() {
+			try {
+				if (!state.rechargePaymentRecordId) {
+					setMessage("recharge-msg", "Generate QR first.", "error");
+					return;
+				}
+
+				setMessage("recharge-msg", "Checking payment status...", "");
+				const verification = await apiRequest("/payments/qr/verify", {
+					method: "POST",
+					body: JSON.stringify({ paymentRecordId: state.rechargePaymentRecordId })
+				});
+
+				document.getElementById("timer-text").textContent = "Payment verified and wallet credited.";
+				document.getElementById("verify-payment").disabled = true;
+				clearRechargePolling();
+
+				renderDigitalReceipt("receipt-box", {
+					receiptNo: String((verification.transaction && verification.transaction._id) || "").slice(-6).toUpperCase(),
+					orderId: "WALLET-RECHARGE",
+					dateTime: (verification.transaction && verification.transaction.createdAt) || new Date(),
+					studentName:
+						(state.currentStudent && state.currentStudent.name) ||
+						(verification.student && verification.student.name) ||
+						"Student",
+					amount: verification.amountCredited || 0,
+					grandTotal: verification.amountCredited || 0,
+					status: "PAID",
+					transactionId:
+						(verification.transaction && verification.transaction.paymentReference) ||
+						(verification.transaction && verification.transaction._id) ||
+						"-"
+				});
+
+				setMessage("recharge-msg", "Wallet recharge successful.", "success");
+				await loadStudentData();
+			} catch (error) {
+				if (error.payload && error.payload.status) {
+					document.getElementById("timer-text").textContent = `Payment status: ${error.payload.status}.`;
+					setMessage("recharge-msg", "Payment still pending. Complete payment and check again.", "error");
+					return;
+				}
+
+				document.getElementById("timer-text").textContent = "Payment verification failed.";
+				setMessage("recharge-msg", error.message, "error");
+			}
+		}
+
+		async function startRazorpayRecharge() {
+			const studentId = state.currentStudent && (state.currentStudent.id || state.currentStudent._id);
+
+			if (!state.currentStudent || !studentId) {
+				setMessage("recharge-msg", "Please log in again to recharge.", "error");
+				return;
+			}
+
+			const amount = Number(document.getElementById("recharge-amount").value);
+			if (!Number.isFinite(amount) || amount < 1) {
+				setMessage("recharge-msg", "Enter a valid amount (minimum Rs 1).", "error");
+				return;
+			}
+
+			const payButton = document.getElementById("generate-qr");
+			payButton.disabled = true;
+
+			try {
+				setMessage("recharge-msg", "Creating QR payment link...", "");
+				document.getElementById("timer-text").textContent = "Creating QR link, please wait...";
+
+				const orderResult = await apiRequest("/payments/qr/create", {
+					method: "POST",
+					body: JSON.stringify({ studentId, amount })
+				});
+
+				state.rechargePaymentRecordId = orderResult.paymentRecordId;
+
+				const paymentUrl = orderResult.paymentLinkUrl;
+				if (!paymentUrl) {
+					throw new Error("Could not create QR payment URL.");
+				}
+
+				const qrImage = document.getElementById("qr-image");
+				const qrLink = document.getElementById("qr-link");
+				const qrServiceUrl =
+					"https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" +
+					encodeURIComponent(paymentUrl);
+
+				qrImage.src = qrServiceUrl;
+				qrImage.style.display = "block";
+				qrLink.innerHTML = `<a href="${paymentUrl}" target="_blank" rel="noopener">Open payment page</a>`;
+				document.getElementById("verify-payment").disabled = false;
+				document.getElementById("timer-text").textContent =
+					"QR generated. Scan and pay, then click Check Payment Status.";
+				setMessage("recharge-msg", "QR generated successfully.", "success");
+
+				clearRechargePolling();
+				state.rechargeVerifyPoller = setInterval(async () => {
+					if (!state.rechargePaymentRecordId) return;
+					try {
+						await verifyRechargeQrPayment();
+					} catch (_ignore) {
+						// Manual check remains available.
+					}
+				}, 50000);
+			} catch (error) {
+				document.getElementById("timer-text").textContent = "Unable to start payment.";
+				setMessage("recharge-msg", error.message, "error");
+			} finally {
+				payButton.disabled = false;
+			}
+		}
+
+		function logout() {
+			clearPendingPolling();
+			clearRfidLatestPolling();
+			clearRechargePolling();
+			state.selectedRole = null;
+			state.currentRole = null;
+			state.currentStudent = null;
+			state.pendingOrder = null;
+			state.adminAccount = null;
+			state.cart = [];
+			state.lastSeenRfidUid = "";
+			state.lastAutoFilledRfidUid = "";
+			document.getElementById("rfid-uid").value = "";
+			document.getElementById("rfid-student-name").textContent = "";
+			document.getElementById("order-receipt-box").style.display = "none";
+			document.getElementById("order-receipt-box").textContent = "";
+			document.getElementById("student-balance-display").textContent = "";
+			setMessage("order-status", "", "");
+			showRoleChooser();
+			setMessage("login-msg", "Logged out successfully.", "success");
+			document.getElementById("login-form").reset();
+			renderCart();
+			renderPendingOrder();
+		}
+
+		document.getElementById("choose-admin").addEventListener("click", () => {
+			setLoginRole("admin");
+		});
+
+		document.getElementById("choose-student").addEventListener("click", () => {
+			setLoginRole("student");
+		});
+
+		document.getElementById("back-to-role").addEventListener("click", () => {
+			showRoleChooser();
+		});
+
+		document.getElementById("toggle-forgot").addEventListener("click", () => {
+			if (!state.selectedRole) {
+				setMessage("login-msg", "Select role first to reset password.", "error");
+				return;
+			}
+
+			const forgotBox = document.getElementById("forgot-box");
+			forgotBox.style.display = forgotBox.style.display === "none" ? "block" : "none";
+			setMessage("forgot-msg", "", "");
+			document.getElementById("forgot-username").value = document.getElementById("username").value.trim();
+		});
+
+		document.getElementById("send-otp").addEventListener("click", async () => {
+			const username =
+				document.getElementById("forgot-username").value.trim() ||
+				document.getElementById("username").value.trim();
+
+			if (!state.selectedRole) {
+				setMessage("forgot-msg", "Select role first.", "error");
+				return;
+			}
+
+			if (!username) {
+				setMessage("forgot-msg", "Enter username for OTP.", "error");
+				return;
+			}
+
+			try {
+				await apiRequest("/auth/password/otp/request", {
+					method: "POST",
+					body: JSON.stringify({ role: state.selectedRole, username })
+				});
+				document.getElementById("forgot-username").value = username;
+				setMessage("forgot-msg", "OTP sent to registered mobile number.", "success");
+			} catch (error) {
+				setMessage("forgot-msg", error.message, "error");
+			}
+		});
+
+		document.getElementById("reset-password").addEventListener("click", async () => {
+			const username = document.getElementById("forgot-username").value.trim();
+			const otp = document.getElementById("forgot-otp").value.trim();
+			const newPassword = document.getElementById("forgot-new-password").value;
+
+			if (!state.selectedRole) {
+				setMessage("forgot-msg", "Select role first.", "error");
+				return;
+			}
+
+			if (!username || !otp || !newPassword) {
+				setMessage("forgot-msg", "Username, OTP and new password are required.", "error");
+				return;
+			}
+
+			try {
+				await apiRequest("/auth/password/otp/reset", {
+					method: "POST",
+					body: JSON.stringify({
+						role: state.selectedRole,
+						username,
+						otp,
+						newPassword
+					})
+				});
+				setMessage("forgot-msg", "Password reset successful. Login with new password.", "success");
+				document.getElementById("forgot-otp").value = "";
+				document.getElementById("forgot-new-password").value = "";
+			} catch (error) {
+				setMessage("forgot-msg", error.message, "error");
+			}
+		});
+
+		document.getElementById("login-form").addEventListener("submit", async (event) => {
+			event.preventDefault();
+			const role = state.selectedRole;
+			const username = document.getElementById("username").value.trim();
+			const password = document.getElementById("password").value;
+
+			if (!role) {
+				setMessage("login-msg", "Select Admin or Student first.", "error");
+				return;
+			}
+
+			try {
+				const response = await apiRequest("/auth/login", {
+					method: "POST",
+					body: JSON.stringify({ role, username, password })
+				});
+
+				if (response.role === "admin") {
+					state.currentRole = "admin";
+					state.currentStudent = null;
+					showView("admin-view");
+					showAdminPage("main"); // Show dashboard by default
+					setMessage("admin-msg", "Welcome Admin.", "success");
+					await loadAdminData();
+					startRfidLatestPolling();
+					setMessage("login-msg", "Login successful.", "success");
+					return;
+				}
+
+				clearRfidLatestPolling();
+				state.currentRole = "student";
+				state.currentStudent = response.student;
+				showView("student-view");
+				await loadStudentData();
+				setMessage("login-msg", "Login successful.", "success");
+			} catch (error) {
+				setMessage("login-msg", error.message, "error");
+			}
+		});
+
+		document.getElementById("add-food").addEventListener("click", async () => {
+			const name = document.getElementById("food-name").value.trim();
+			const price = Number(document.getElementById("food-price").value);
+			if (!name || !Number.isFinite(price) || price <= 0) {
+				setMessage("admin-msg", "Enter valid food name and price.", "error");
+				return;
+			}
+
+			try {
+				await apiRequest("/food", {
+					method: "POST",
+					body: JSON.stringify({ name, price })
+				});
+				document.getElementById("food-name").value = "";
+				document.getElementById("food-price").value = "";
+				setMessage("admin-msg", "Food item added.", "success");
+				await loadAdminData();
+			} catch (error) {
+				setMessage("admin-msg", error.message, "error");
+			}
+		});
+
+		document.getElementById("update-price").addEventListener("click", async () => {
+			const id = document.getElementById("update-food").value;
+			const newPrice = Number(document.getElementById("new-price").value);
+
+			if (!id || !Number.isFinite(newPrice) || newPrice <= 0) {
+				setMessage("admin-msg", "Choose item and valid new price.", "error");
+				return;
+			}
+
+			try {
+				await apiRequest(`/food/${id}`, {
+					method: "PUT",
+					body: JSON.stringify({ price: newPrice })
+				});
+				document.getElementById("new-price").value = "";
+				setMessage("admin-msg", "Food price updated.", "success");
+				await loadAdminData();
+			} catch (error) {
+				setMessage("admin-msg", error.message, "error");
+			}
+		});
+
+		document.getElementById("delete-item").addEventListener("click", async () => {
+			const id = document.getElementById("delete-food").value;
+			if (!id) {
+				setMessage("admin-msg", "Select a food item to delete.", "error");
+				return;
+			}
+
+			try {
+				await apiRequest(`/food/${id}`, { method: "DELETE" });
+				setMessage("admin-msg", "Food item deleted.", "success");
+				await loadAdminData();
+			} catch (error) {
+				setMessage("admin-msg", error.message, "error");
+			}
+		});
+
+		document.getElementById("fetch-latest-rfid").addEventListener("click", async () => {
+			try {
+				await loadLatestRfid(true);
+				setMessage("student-register-msg", "RFID field updated from latest scan.", "success");
+			} catch (error) {
+				setMessage("student-register-msg", error.message, "error");
+			}
+		});
+
+		document.getElementById("capture-rfid-manual").addEventListener("click", async () => {
+			const uid = document.getElementById("student-rfid-input").value.trim().toUpperCase();
+			if (!uid) {
+				setMessage("student-register-msg", "Enter RFID UID first.", "error");
+				return;
+			}
+
+			try {
+				await apiRequest("/rfid/capture", {
+					method: "POST",
+					body: JSON.stringify({ uid, source: "admin_registration_manual" })
+				});
+				await loadLatestRfid(true);
+				setMessage("student-register-msg", "RFID UID captured successfully.", "success");
+			} catch (error) {
+				setMessage("student-register-msg", error.message, "error");
+			}
+		});
+
+		// Handle remove student name search/suggestions
+		document.getElementById("remove-student-name").addEventListener("input", (e) => {
+			const searchTerm = e.target.value.trim().toLowerCase();
+			const suggestionsContainer = document.getElementById("remove-name-suggestions");
+			
+			if (!searchTerm) {
+				suggestionsContainer.innerHTML = "";
+				return;
+			}
+			
+			const matches = state.students.filter(s => 
+				s.name.toLowerCase().includes(searchTerm)
+			);
+			
+			if (matches.length === 0) {
+				suggestionsContainer.innerHTML = '<span style="color:#d32f2f;">No students found with that name.</span>';
+				return;
+			}
+			
+			const suggestions = matches.map(s => `${s.name} (${s.username})`).join(", ");
+			suggestionsContainer.innerHTML = `<span style="color:#388e3c;">Found: ${suggestions}</span>`;
+		});
+
+		// Handle remove student button
+		document.getElementById("remove-student-btn").addEventListener("click", async () => {
+			const name = document.getElementById("remove-student-name").value.trim();
+			const username = document.getElementById("remove-student-username").value.trim();
+			const password = document.getElementById("remove-student-password").value;
+
+			if (!name || !username || !password) {
+				setMessage("student-remove-msg", "Full name, username, and password are required.", "error");
+				return;
+			}
+
+			// Find student by name
+			const student = state.students.find(s => 
+				s.name.toLowerCase() === name.toLowerCase()
+			);
+
+			if (!student) {
+				setMessage("student-remove-msg", "Student with that name not found.", "error");
+				return;
+			}
+
+			// Verify username matches
+			if (student.username !== username) {
+				setMessage("student-remove-msg", "Username does not match the student record.", "error");
+				return;
+			}
+
+			// Confirm deletion
+			const confirmed = confirm(`Are you sure you want to remove student "${student.name}" (${student.username})? This action cannot be undone.`);
+			if (!confirmed) {
+				return;
+			}
+
+			try {
+				await apiRequest("/students/remove", {
+					method: "POST",
+					body: JSON.stringify({
+						name,
+						username,
+						password
+					})
+				});
+
+				document.getElementById("remove-student-name").value = "";
+				document.getElementById("remove-student-username").value = "";
+				document.getElementById("remove-student-password").value = "";
+				document.getElementById("remove-name-suggestions").innerHTML = "";
+				setMessage("student-remove-msg", `Student "${student.name}" removed successfully.`, "success");
+				await loadAdminData();
+			} catch (error) {
+				setMessage("student-remove-msg", error.message, "error");
+			}
+		});
+
+		document.getElementById("register-student").addEventListener("click", async () => {
+			const name = document.getElementById("student-name-input").value.trim();
+			const username = document.getElementById("student-username-input").value.trim();
+			const password = document.getElementById("student-password-input").value;
+			const phone = document.getElementById("student-phone-input").value.trim();
+			const dob = document.getElementById("student-dob-input").value;
+			const rfid_uid = document.getElementById("student-rfid-input").value.trim().toUpperCase();
+			const balance = Number(document.getElementById("student-balance-input").value || 0);
+
+			if (!name || !username || !password || !phone || !dob || !rfid_uid) {
+				setMessage(
+					"student-register-msg",
+					"name, username, password, phone, dob and RFID UID are required.",
+					"error"
+				);
+				return;
+			}
+
+			if (!Number.isFinite(balance) || balance < 0) {
+				setMessage("student-register-msg", "Opening balance must be 0 or greater.", "error");
+				return;
+			}
+
+			try {
+				await apiRequest("/students", {
+					method: "POST",
+					body: JSON.stringify({
+						name,
+						username,
+						password,
+						phone,
+						dob,
+						rfid_uid,
+						balance
+					})
+				});
+
+				document.getElementById("student-name-input").value = "";
+				document.getElementById("student-username-input").value = "";
+				document.getElementById("student-password-input").value = "";
+				document.getElementById("student-phone-input").value = "";
+				document.getElementById("student-dob-input").value = "";
+				document.getElementById("student-balance-input").value = "0";
+				setMessage("student-register-msg", "Student registered successfully.", "success");
+				await loadAdminData();
+			} catch (error) {
+				setMessage("student-register-msg", error.message, "error");
+			}
+		});
+
+		// Handle add-to-cart for orders page
+		const foodTableOrders = document.getElementById("food-table-orders");
+		if (foodTableOrders) {
+			foodTableOrders.addEventListener("click", (event) => {
+				const button = event.target.closest(".add-cart-btn-orders");
+				if (!button) return;
+
+				const foodId = button.getAttribute("data-id");
+				const qtyInput = document.getElementById(`qty-orders-${foodId}`);
+				const qty = Number(qtyInput ? qtyInput.value : 1);
+				if (!Number.isInteger(qty) || qty <= 0) {
+					setMessage("admin-order-msg", "Quantity must be at least 1.", "error");
+					return;
+				}
+
+				const selected = state.foodItems.find((item) => item._id === foodId);
+				if (!selected) {
+					setMessage("admin-order-msg", "Selected item not found.", "error");
+					return;
+				}
+
+				const existing = state.cart.find((item) => item.foodId === foodId);
+				if (existing) {
+					existing.qty += qty;
+				} else {
+					state.cart.push({
+						foodId,
+						name: selected.name,
+						price: Number(selected.price),
+						qty
+					});
+				}
+
+				setMessage("admin-order-msg", `${selected.name} added to cart.`, "success");
+				renderCart();
+			});
+		}
+
+		document.getElementById("cart-table").addEventListener("click", (event) => {
+			const button = event.target.closest(".remove-cart-btn");
+			if (!button) return;
+
+			const foodId = button.getAttribute("data-id");
+			state.cart = state.cart.filter((item) => item.foodId !== foodId);
+			renderCart();
+		});
+
+		document.getElementById("clear-cart").addEventListener("click", () => {
+			state.cart = [];
+			renderCart();
+			setMessage("admin-order-msg", "Cart cleared.", "success");
+		});
+
+		document.getElementById("finalize-order").addEventListener("click", async () => {
+			if (state.cart.length === 0) {
+					setMessage("admin-order-msg", "Cart is empty.", "error");
+				return;
+			}
+
+			if (state.pendingOrder) {
+					setMessage("admin-order-msg", "Only one pending order is allowed.", "error");
+				return;
+			}
+
+			const payloadItems = state.cart.map((item) => ({ foodId: item.foodId, qty: item.qty }));
+			try {
+				const response = await apiRequest("/order/create", {
+					method: "POST",
+					body: JSON.stringify({ items: payloadItems })
+				});
+
+				state.pendingOrder = response.order;
+				state.cart = [];
+				state.allowRfidAutoFill = true;
+				state.lastAutoFilledRfidUid = "";
+				document.getElementById("rfid-uid").value = "";
+				document.getElementById("rfid-student-name").textContent = "";
+				document.getElementById("order-receipt-box").style.display = "none";
+				document.getElementById("order-receipt-box").textContent = "";
+				renderCart();
+				renderPendingOrder();
+				startPendingPolling();
+				setMessage("admin-order-msg", `${response.message} OLED: ${response.oledText}`, "success");
+			} catch (error) {
+				setMessage("admin-order-msg", error.message, "error");
+				if (error.payload && error.payload.pendingOrder) {
+					state.pendingOrder = error.payload.pendingOrder;
+					state.allowRfidAutoFill = false;
+					renderPendingOrder();
+					startPendingPolling();
+				}
+			}
+		});
+
+		document.getElementById("cancel-order").addEventListener("click", async () => {
+			try {
+				await apiRequest("/order/cancel", {
+					method: "POST",
+					body: JSON.stringify({ reason: "Cancelled from admin dashboard" })
+				});
+				state.pendingOrder = null;
+				state.allowRfidAutoFill = true;
+				state.lastAutoFilledRfidUid = "";
+				document.getElementById("rfid-uid").value = "";
+				document.getElementById("rfid-student-name").textContent = "";
+				document.getElementById("order-receipt-box").style.display = "none";
+				document.getElementById("order-receipt-box").textContent = "";
+				renderPendingOrder();
+				clearPendingPolling();
+					setMessage("admin-order-msg", "Pending order cancelled.", "success");
+				await loadAdminData();
+			} catch (error) {
+					setMessage("admin-order-msg", error.message, "error");
+			}
+		});
+
+		document.getElementById("rfid-scan-btn").addEventListener("click", async () => {
+			const uid = document.getElementById("rfid-uid").value.trim();
+			if (!uid) {
+					setMessage("admin-order-msg", "Enter RFID UID before scan.", "error");
+				return;
+			}
+
+			try {
+				const response = await apiRequest("/rfid/scan", {
+					method: "POST",
+					body: JSON.stringify({ uid })
+				});
+
+				document.getElementById("student-balance-display").textContent =
+					`Payment successful for ${response.student.name}. Remaining balance: ${formatRs(response.remainingBalance)}`;
+				const adminWalletText = response.adminAccount
+					? ` Admin wallet balance: ${formatRs(response.adminAccount.balance)}.`
+					: "";
+				setMessage(
+					"admin-order-msg",
+					`Payment success. Deducted ${formatRs(response.deducted)}.${adminWalletText} SMS sent to ${response.student.phone}.`,
+					"success"
+				);
+				renderDigitalReceipt("order-receipt-box", response.receipt);
+				document.getElementById("rfid-uid").value = "";
+				document.getElementById("rfid-student-name").textContent = "";
+				state.pendingOrder = null;
+				state.allowRfidAutoFill = true;
+				state.lastAutoFilledRfidUid = "";
+				clearPendingPolling();
+				renderPendingOrder();
+				await loadAdminData();
+			} catch (error) {
+				if (error.payload && error.payload.status === "invalid_card") {
+					setMessage("admin-order-msg", "Invalid card. Pending order reset. Create a new order.", "error");
+					state.pendingOrder = null;
+					state.allowRfidAutoFill = true;
+					document.getElementById("rfid-uid").value = "";
+					document.getElementById("rfid-student-name").textContent = "";
+					clearPendingPolling();
+					renderPendingOrder();
+				} else if (error.payload && typeof error.payload.availableBalance !== "undefined") {
+					document.getElementById("student-balance-display").textContent =
+						`Available balance: ${formatRs(error.payload.availableBalance)}`;
+					setMessage(
+						"admin-order-msg",
+						`Insufficient balance. Required ${formatRs(error.payload.requiredAmount)}.`,
+						"error"
+					);
+				} else {
+					setMessage("admin-order-msg", error.message, "error");
+				}
+				await loadAdminData();
+			}
+		});
+
+		document.getElementById("admin-refresh").addEventListener("click", async () => {
+			try {
+				await loadAdminData();
+				setMessage("admin-msg", "Dashboard refreshed.", "success");
+			} catch (error) {
+				setMessage("admin-msg", error.message, "error");
+			}
+		});
+
+		document.getElementById("admin-logout").addEventListener("click", logout);
+		document.getElementById("student-logout").addEventListener("click", logout);
+
+		function showAdminPage(page) {
+			document.getElementById("admin-main").style.display = page === "main" ? "block" : "none";
+			document.getElementById("admin-menu").style.display = page === "menu" ? "block" : "none";
+			document.getElementById("admin-orders").style.display = page === "orders" ? "block" : "none";
+			document.getElementById("admin-register").style.display = page === "register" ? "block" : "none";
+
+			["admin-dashboard-btn", "admin-menu-btn", "admin-orders-btn", "admin-register-btn"].forEach(btnId => {
+				document.getElementById(btnId).classList.remove("btn-primary");
+				document.getElementById(btnId).classList.add("btn-ghost");
+			});
+
+			const pageMap = {
+				main: "admin-dashboard-btn",
+				menu: "admin-menu-btn",
+				orders: "admin-orders-btn",
+				register: "admin-register-btn"
+			};
+			if (pageMap[page]) {
+				document.getElementById(pageMap[page]).classList.add("btn-primary");
+				document.getElementById(pageMap[page]).classList.remove("btn-ghost");
+			}
+
+			// Re-render specific page data when navigating to Orders & Payments
+			if (page === "orders") {
+				renderOrdersFood();
+				renderOrdersTransactions();
+			}
+		}
+
+		document.getElementById("admin-dashboard-btn").addEventListener("click", () => showAdminPage("main"));
+		document.getElementById("admin-menu-btn").addEventListener("click", () => showAdminPage("menu"));
+		document.getElementById("admin-orders-btn").addEventListener("click", () => showAdminPage("orders"));
+		document.getElementById("admin-register-btn").addEventListener("click", () => showAdminPage("register"));
+
+		document.getElementById("open-recharge").addEventListener("click", async () => {
+			document.getElementById("recharge-view").style.display = "block";
+			resetRechargeUI();
+			document.getElementById("generate-qr").disabled = false;
+			document.getElementById("timer-text").textContent = "Enter amount and click Pay with Razorpay.";
+			setMessage("recharge-msg", "Wallet details synced from backend.", "success");
+			try {
+				await loadStudentData();
+			} catch (error) {
+				setMessage("recharge-msg", error.message, "error");
+			}
+		});
+
+		document.getElementById("generate-qr").addEventListener("click", startRazorpayRecharge);
+		document.getElementById("verify-payment").addEventListener("click", verifyRechargeQrPayment);
+
+		showRoleChooser();
+		renderCart();
+		renderPendingOrder();
+	</script>
+</body>
+</html>
